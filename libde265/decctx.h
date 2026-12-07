@@ -31,6 +31,7 @@
 #include "libde265/de265.h"
 #include "libde265/dpb.h"
 #include "libde265/sei.h"
+#include "libde265/refpool.h"
 #include "libde265/threads.h"
 #include "libde265/acceleration.h"
 #include "libde265/nal-parser.h"
@@ -458,6 +459,11 @@ class decoder_context : public base_context {
   // --- decoded picture buffer ---
 
   decoded_picture_buffer dpb;
+
+  /* Reference-frame pool: tracks for every reference frame its reference
+     count, the set of frames referencing it, and its state. Updated after
+     each decoded frame; protects still-referenced frames from eviction. */
+  reference_frame_pool ref_pool;
 
   int current_image_poc_lsb = -1;
   bool first_decoded_picture = true;

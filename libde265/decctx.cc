@@ -233,6 +233,8 @@ void decoder_context::reset()
   // The error showed while scrubbing the ToS video in VLC.
   dpb.clear();
 
+  ref_pool.reset();
+
   nal_parser.remove_pending_input_data();
 
 
@@ -1775,6 +1777,11 @@ bool decoder_context::construct_reference_picture_lists(slice_segment_header* hd
     }
     hdr->RefPicList_POC[0][rIdx] = img_0_rIdx->PicOrderCntVal;
     hdr->RefPicList_PicState[0][rIdx] = img_0_rIdx->PicState;
+
+    // record the reference in the reference-frame pool (duplicate
+    // references, e.g. from multiple slices of the same frame, are
+    // detected and counted only once)
+    ref_pool.add_reference(img->get_ID(), img_0_rIdx->get_ID());
   }
 
 
@@ -1831,6 +1838,8 @@ bool decoder_context::construct_reference_picture_lists(slice_segment_header* hd
       if (img_1_rIdx == nullptr) { return false; }
       hdr->RefPicList_POC[1][rIdx] = img_1_rIdx->PicOrderCntVal;
       hdr->RefPicList_PicState[1][rIdx] = img_1_rIdx->PicState;
+
+      ref_pool.add_reference(img->get_ID(), img_1_rIdx->get_ID());
     }
   }
 
@@ -1928,6 +1937,10 @@ de265_error decoder_context::push_picture_to_output_queue(image_unit* imgunit)
   de265_image* outimg = imgunit->img;
 
   if (outimg==nullptr) { return DE265_OK; }
+
+  // The frame has been completely decoded: update the reference-frame pool
+  // (frame/ref-count/referenced-by/state table + capacity enforcement).
+  ref_pool.update_after_frame_decode(outimg->get_ID(), outimg->PicOrderCntVal);
 
 
   // push image into output queue
@@ -2074,6 +2087,9 @@ bool decoder_context::process_slice_segment_header(slice_segment_header* hdr,
 
     log_set_current_POC(img->PicOrderCntVal);
 
+    // register the new frame in the reference-frame pool
+    ref_pool.add_frame(img->get_ID(), img->PicOrderCntVal);
+
 
     // next image is not the first anymore
 
@@ -2127,6 +2143,10 @@ void decoder_context::remove_images_from_dpb(const std::vector<int>& removeImage
       //printf("remove ID %d\n", removeImageList[i]);
       de265_image* dpbimg = dpb.get_image( idx );
       dpbimg->PicState = UnusedForReference;
+
+      // the picture is no longer used for reference: drop it from the
+      // reference-frame pool together with its outgoing references
+      ref_pool.remove_frame(removeImageList[i]);
     }
   }
 }

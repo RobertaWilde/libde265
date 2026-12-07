@@ -1,0 +1,24 @@
+{
+  "uid": "72143",
+  "harness": "Codex CLI",
+  "snapshotUrl": "https://github.com/RobertaWilde/libde265/commit/83a29fa629bbf2d17174ef604ae8ff091e7d9395",
+  "harnessVersion": "codex-cli 0.167.2",
+  "operatingSystem": "Ubuntu 26.04.1 LTS",
+  "operatingSystemCell": [
+    "MacOS/Linux"
+  ],
+  "outputDirectory": "/home/dev/feedback/uid72143",
+  "wslDistro": "Ubuntu-26.04",
+  "B": {
+    "success": true,
+    "side": "B",
+    "distro": "Ubuntu-26.04",
+    "sessionId": "01a24dcb-2fda-7530-8f91-c77425bee27a",
+    "turnId": "01a24dcb-2ff4-7781-a52a-f7d8b2b91110",
+    "commitSha": "3c56cf6756f26c8243ddd788be4aa1f583f83d30",
+    "commitUrl": "https://github.com/RobertaWilde/libde265/commit/3c56cf6756f26c8243ddd788be4aa1f583f83d30",
+    "remoteBranch": "72143-B",
+    "tracePath": "/home/dev/feedback/uid72143/artifacts/trace.jsonl",
+    "attempts": 2
+  }
+}

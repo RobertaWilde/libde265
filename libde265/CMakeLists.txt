@@ -24,6 +24,7 @@ set (libde265_sources
   pps.cc
   quality.cc
   refpic.cc
+  refpool.cc
   sao.cc
   scan.cc
   sei.cc
@@ -62,6 +63,7 @@ set (libde265_headers
   pps.h
   quality.h
   refpic.h
+  refpool.h
   sao.h
   scan.h
   sei.h
