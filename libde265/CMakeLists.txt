@@ -4,6 +4,8 @@ set (libde265_sources
   alloc_pool.cc
   bitstream.cc
   cabac.cc
+  color-range.cc
+  color-range-image.cc
   contextmodel.cc
   de265.cc
   deblock.cc
@@ -77,6 +79,7 @@ set (libde265_headers
 
 set (libde265_public_headers
   de265.h
+  color-range.h
   ${CMAKE_CURRENT_BINARY_DIR}/de265-version.h
 )
 
