@@ -1,0 +1,17 @@
+{
+  "root": "/home/dev/feedback/uid74570",
+  "B": "/home/dev/feedback/uid74570",
+  "sha": "852c6270580f7834b62435c50810e637d1a234a6",
+  "wslDistro": "Ubuntu-26.04",
+  "source": {
+    "owner": "strukturag",
+    "repo": "libde265",
+    "sha": "852c6270580f7834b62435c50810e637d1a234a6"
+  },
+  "fork": {
+    "owner": "RobertaWilde",
+    "repo": "libde265",
+    "cloneUrl": "https://github.com/RobertaWilde/libde265.git"
+  },
+  "at": "2026-12-09T05:52:27.679Z"
+}

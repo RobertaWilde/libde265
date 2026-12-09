@@ -39,6 +39,7 @@
 #include <cinttypes>
 #include <getopt.h>
 #include <cstring>
+#include <vector>
 #ifdef HAVE_MALLOC_H
 #include <malloc.h>
 #endif
@@ -49,6 +50,7 @@
 #endif
 
 #include "libde265/quality.h"
+#include "libde265/chroma_align.h"
 
 #if HAVE_VIDEOGFX
 #include <libvideogfx.hh>
@@ -91,6 +93,10 @@ int highestTID = 100;
 int verbosity=0;
 int disable_deblocking=0;
 int disable_sao=0;
+const char* rgb_output_filename=nullptr;
+int rgb_output_mode=DE265_CHROMA_ALIGN_EDGE_GUIDED;
+int rgb_output_range=DE265_CHROMA_ALIGN_RANGE_AUTO;
+FILE* rgb_output_file=nullptr;
 
 static struct option long_options[] = {
   {"quiet",      no_argument,       0, 'q' },
@@ -113,8 +119,46 @@ static struct option long_options[] = {
   {"verbose",    no_argument,       0, 'v' },
   {"disable-deblocking", no_argument, &disable_deblocking, 1 },
   {"disable-sao",        no_argument, &disable_sao, 1 },
+  {"rgb-output",          required_argument, 0, 'R' },
+  {"rgb-mode",            required_argument, 0, 'M' },
+  {"rgb-range",           required_argument, 0, 'G' },
   {0,         0,                 0,  0 }
 };
+
+static void write_rgb_picture(const de265_image* img)
+{
+  if (rgb_output_filename == nullptr) {
+    return;
+  }
+
+  if (rgb_output_file == nullptr) {
+    rgb_output_file = fopen(rgb_output_filename, "wb");
+    if (rgb_output_file == nullptr) {
+      std::cerr << "Error: cannot create RGB output file '"
+                << rgb_output_filename << "'\n";
+      exit(10);
+    }
+  }
+
+  const int width = de265_get_image_width(img, 0);
+  const int height = de265_get_image_height(img, 0);
+  std::vector<uint8_t> rgb(static_cast<size_t>(width) * height * 3);
+
+  const int rc = de265_chroma_align_image_to_rgb24(
+      img, rgb.data(), width * 3, rgb_output_mode,
+      DE265_CHROMA_ALIGN_LOCATION_AUTO,
+      DE265_CHROMA_ALIGN_MATRIX_AUTO, rgb_output_range);
+  if (rc != DE265_CHROMA_ALIGN_OK) {
+    std::cerr << "Error: chroma alignment/RGB conversion failed (code="
+              << rc << ")\n";
+    exit(12);
+  }
+
+  if (fwrite(rgb.data(), 1, rgb.size(), rgb_output_file) != rgb.size()) {
+    std::cerr << "Error: failed writing RGB output\n";
+    exit(11);
+  }
+}
 
 
 
@@ -610,7 +654,7 @@ int main(int argc, char** argv)
   while (1) {
     int option_index = 0;
 
-    int c = getopt_long(argc, argv, "qt:chf:o:dLB:n0vT:m:se"
+    int c = getopt_long(argc, argv, "qt:chf:o:dLB:n0vT:m:seR:M:G:"
 #if HAVE_VIDEOGFX && HAVE_SDL
                         "V"
 #endif
@@ -636,6 +680,33 @@ int main(int argc, char** argv)
     case 'e': show_psnr_map=true; break;
     case 'T': highestTID = parse_param(optarg, 0, std::nullopt, "-T"); break;
     case 'v': verbosity++; break;
+    case 'R': rgb_output_filename=optarg; break;
+    case 'M':
+      if (strcmp(optarg,"nearest")==0) {
+        rgb_output_mode=DE265_CHROMA_ALIGN_NEAREST;
+      } else if (strcmp(optarg,"bilinear")==0) {
+        rgb_output_mode=DE265_CHROMA_ALIGN_BILINEAR;
+      } else if (strcmp(optarg,"edge")==0) {
+        rgb_output_mode=DE265_CHROMA_ALIGN_EDGE_GUIDED;
+      } else {
+        std::cerr << "invalid --rgb-mode '" << optarg
+                  << "': expected nearest, bilinear, or edge\n";
+        exit(5);
+      }
+      break;
+    case 'G':
+      if (strcmp(optarg,"auto")==0) {
+        rgb_output_range=DE265_CHROMA_ALIGN_RANGE_AUTO;
+      } else if (strcmp(optarg,"limited")==0) {
+        rgb_output_range=DE265_CHROMA_ALIGN_RANGE_LIMITED;
+      } else if (strcmp(optarg,"full")==0) {
+        rgb_output_range=DE265_CHROMA_ALIGN_RANGE_FULL;
+      } else {
+        std::cerr << "invalid --rgb-range '" << optarg
+                  << "': expected auto, limited, or full\n";
+        exit(5);
+      }
+      break;
     }
   }
 
@@ -668,6 +739,9 @@ int main(int argc, char** argv)
     fprintf(stderr,"  -T, --highest-TID select highest temporal sublayer to decode\n");
     fprintf(stderr,"      --disable-deblocking   disable deblocking filter\n");
     fprintf(stderr,"      --disable-sao          disable sample-adaptive offset filter\n");
+    fprintf(stderr,"  -R, --rgb-output FILE     write aligned RGB24 reconstruction\n");
+    fprintf(stderr,"      --rgb-mode MODE        nearest|bilinear|edge (default: edge)\n");
+    fprintf(stderr,"      --rgb-range RANGE      auto|limited|full (default: auto)\n");
     fprintf(stderr,"  -h, --help        show help\n");
 
     exit(show_help ? 0 : 5);
@@ -841,6 +915,8 @@ int main(int argc, char** argv)
               measure(img);
             }
 
+            write_rgb_picture(img);
+
             stop = output_image(img);
             if (stop) more=0;
             else      more=1;
@@ -876,6 +952,11 @@ int main(int argc, char** argv)
   }
 
   de265_free_decoder(ctx);
+
+  if (rgb_output_file != nullptr) {
+    fclose(rgb_output_file);
+    rgb_output_file=nullptr;
+  }
 
   struct timeval tv_end;
   gettimeofday(&tv_end, NULL);

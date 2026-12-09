@@ -289,8 +289,8 @@ struct de265_image {
   de265_chroma get_chroma_format() const { return chroma_format; }
 
   int get_bit_depth(int cIdx) const {
-    if (cIdx==0) return sps->BitDepth_Y;
-    else         return sps->BitDepth_C;
+    if (cIdx==0) return BitDepth_Y != 0 ? BitDepth_Y : (sps ? sps->BitDepth_Y : 8);
+    return BitDepth_C != 0 ? BitDepth_C : (sps ? sps->BitDepth_C : 8);
   }
 
   int get_bytes_per_pixel(int cIdx) const {

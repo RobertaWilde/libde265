@@ -1,0 +1,91 @@
+{
+  "passed": true,
+  "command": "python3 tools/chroma_align_check.py --skip-build --bench-frames 10000 --bench-runs 9 --cpu-affinity 4 --report artifacts/chroma-align-report.json",
+  "requirements": {
+    "fringe_pixels_must_be_zero": true,
+    "decode_runtime_ratio_limit": 1.05,
+    "extreme_saturation_unit_tests": true
+  },
+  "unit_test": {
+    "returncode": 0,
+    "output_tail": "chroma-align-test\n  argument validation\n  red/green vertical block alignment\n  red/green horizontal block alignment\n  extreme saturated chroma clamping\n  10-bit red/green alignment\n  BENCH nearest      frame_ms=14.442 mpix_s=143.6\n  BENCH bilinear     frame_ms=26.094 mpix_s=79.5\n  BENCH edge-guided  frame_ms=41.105 mpix_s=50.4\nchroma-align-test: 0 failure(s)\n"
+  },
+  "end_to_end": {
+    "stream": "/tmp/chroma-align-check-ke_lilz1/redgreen.265",
+    "edge": {
+      "mismatch_pixels": 0,
+      "edge_fringe_pixels": 0,
+      "wrong_classification_pixels": 0,
+      "max_channel_error": 0,
+      "mismatch_columns": []
+    },
+    "nearest": {
+      "mismatch_pixels": 0,
+      "edge_fringe_pixels": 0,
+      "wrong_classification_pixels": 0,
+      "max_channel_error": 0,
+      "mismatch_columns": []
+    },
+    "preview_ppm": "/home/dev/feedback/uid74570/artifacts/chroma-redgreen-edge.ppm"
+  },
+  "benchmark": {
+    "frames_per_run": 10000,
+    "runs": 9,
+    "cpu_affinity": 4,
+    "baseline_decoder": "/home/dev/build-74570-baseline-full/dec265/dec265",
+    "current_wall_median_seconds": 0.47564149699974223,
+    "current_wall_times_seconds": [
+      0.47354685100071947,
+      0.48060680699927616,
+      0.4681347810001171,
+      0.5270133810008701,
+      0.47564149699974223,
+      0.6336064780007291,
+      0.5601152560011542,
+      0.46514350400320836,
+      0.47146637799960445
+    ],
+    "current_internal_median_seconds": 0.47118092546530294,
+    "current_internal_times_seconds": [
+      0.4684749173844483,
+      0.47644094800314074,
+      0.4639990126101012,
+      0.5223920751032639,
+      0.47118092546530294,
+      0.6297558373642955,
+      0.5541581534120349,
+      0.46081207991218764,
+      0.46778001428600163
+    ],
+    "baseline_wall_median_seconds": 0.46948446500027785,
+    "baseline_wall_times_seconds": [
+      0.4956211280004936,
+      0.4670661790005397,
+      0.46948446500027785,
+      0.45975238399842056,
+      0.46337609399779467,
+      0.49158884400094394,
+      0.4787261320016114,
+      0.5138681389980775,
+      0.4497574330016505
+    ],
+    "wall_runtime_ratio": 1.0131144531043443,
+    "baseline_internal_median_seconds": 0.465574924507026,
+    "baseline_internal_times_seconds": [
+      0.491454104575536,
+      0.46293102929473845,
+      0.465574924507026,
+      0.45542898677980737,
+      0.45898698817787215,
+      0.4874009296685332,
+      0.4744139090567513,
+      0.5100430017254756,
+      0.44585493128929654
+    ],
+    "internal_runtime_ratio": 1.012041028550266,
+    "median_runtime_ratio": 1.012041028550266
+  },
+  "alignment_passed": true,
+  "performance_passed": true,
+  "build_dir": "/home/dev/build-74570"
+}
